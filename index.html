@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Playground - 20 Games</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+    body {
+      background-color: #12121a;
+      color: #f0f0f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Top Player Bar */
+    #player-bar {
+      width: 100%;
+      max-width: 900px;
+      background: #1a1a26;
+      border: 2px solid #33334d;
+      border-radius: 8px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #player-info { font-size: 0.95rem; color: #00ffcc; font-weight: bold; }
+    #total-points { color: #ffcc00; margin-left: 10px; }
+    .bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .auth-btn {
+      background: #00ffcc;
+      color: #12121a;
+      border: none;
+      padding: 6px 12px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .auth-btn.secondary { background: #33334d; color: #fff; border: 1px solid #00ffcc; }
+    .auth-btn.logout { background: #ff007f; color: #fff; }
+    .auth-btn:hover { opacity: 0.9; }
+
+    /* Sign-In Modal */
+    #auth-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .modal-box {
+      background: #1a1a26;
+      border: 3px solid #00ffcc;
+      border-radius: 10px;
+      padding: 24px;
+      width: 90%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 0 25px #00ffcc55;
+    }
+    .modal-box h2 { color: #00ffcc; margin-bottom: 8px; }
+    .modal-box p { color: #a0a0b8; font-size: 0.85rem; margin-bottom: 16px; }
+    .modal-box input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      background: #0b0b10;
+      border: 2px solid #444466;
+      color: #fff;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+    .modal-box input:focus { outline: none; border-color: #00ffcc; }
+    #auth-error { color: #ff007f; font-size: 0.85rem; margin-bottom: 10px; min-height: 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      color: #00ffcc;
+      text-shadow: 3px 3px 0px #ff007f;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    p.subtitle { color: #a0a0b8; font-size: 0.95rem; }
+
+    /* 20-Slot Grid Menu */
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 24px;
+    }
+    .game-btn {
+      background: #1e1e2e;
+      color: #fff;
+      border: 2px solid #33334d;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.15s;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .game-btn .btn-best { font-size: 0.72rem; color: #ffcc00; }
+    .game-btn.ready { border-color: #00ffcc; }
+    .game-btn.empty { color: #8888a0; border-style: dashed; }
+    .game-btn:hover, .game-btn.active {
+      background: #00ffcc;
+      color: #12121a;
+      border-color: #00ffcc;
+      box-shadow: 0 0 12px #00ffcc88;
+    }
+    .game-btn:hover .btn-best, .game-btn.active .btn-best { color: #12121a; }
+
+    /* Arcade Cabinet */
+    #arcade-cabinet {
+      background: #1a1a26;
+      border: 4px solid #33334d;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      max-width: 520px;
+      width: 100%;
+    }
+    #hud {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #ffcc00;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #best-display { color: #00ffcc; }
+    #screen-container {
+      width: 400px;
+      height: 400px;
+      max-width: 100%;
+      position: relative;
+      background: #0b0b10;
+      border: 2px solid #444466;
+    }
+    canvas, iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: none;
+    }
+    #gameFrame { display: none; background: #000; }
+    #controls-hint {
+      margin-top: 14px;
+      color: #a0a0b8;
+      font-size: 0.9rem;
+      text-align: center;
+      min-height: 20px;
+    }
+    #restart-btn {
+      margin-top: 14px;
+      background: #ff007f;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #restart-btn:hover { background: #ff3399; }
+  </style>
+</head>
+<body>
+
+  <!-- Player Sign-In & Save File Bar -->
+  <div id="player-bar">
+    <div>
+      <span id="player-info">GUEST MODE (Progress not saved)</span>
+      <span id="total-points"></span>
+    </div>
+    <div class="bar-actions">
+      <button class="auth-btn secondary" id="export-btn" style="display:none;" onclick="exportSaveFile()">Download Save File</button>
+      <button class="auth-btn secondary" onclick="document.getElementById('import-file-input').click()">Load Save File</button>
+      <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="importSaveFile(event)" />
+      <button class="auth-btn" id="open-auth-btn" onclick="openAuthModal()">Sign In</button>
+      <button class="auth-btn logout" id="logout-btn" style="display:none;" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Sign-In Modal -->
+  <div id="auth-modal">
+    <div class="modal-box">
+      <h2>PLAYER SIGN IN</h2>
+      <p>Enter a username & 4-digit PIN to save or load your high scores.</p>
+      <input type="text" id="username-input" placeholder="Username (e.g. PixelMaster)" maxlength="16" />
+      <input type="password" id="pin-input" placeholder="4-Digit PIN (optional)" maxlength="4" />
+      <div id="auth-error"></div>
+      <div class="modal-actions">
+        <button class="auth-btn" onclick="handleSignIn()">Start Playing</button>
+        <button class="auth-btn logout" onclick="closeAuthModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <h1>PIXEL PLAYGROUND</h1>
+    <p class="subtitle">20-In-1 Retro Arcade — Pick a slot below to play</p>
+  </header>
+
+  <div class="menu" id="menu-grid"></div>
+
+  <div id="arcade-cabinet">
+    <div id="hud">
+      <span id="game-title">1. PIXEL SNAKE</span>
+      <span id="best-display">BEST: 0</span>
+      <span id="score-display">SCORE: 0</span>
+    </div>
+    <div id="screen-container">
+      <canvas id="gameCanvas" width="400" height="400"></canvas>
+      <iframe id="gameFrame"></iframe>
+    </div>
+    <div id="controls-hint">Use Arrow Keys or WASD to move</div>
+    <button id="restart-btn" onclick="restartCurrentGame()">Restart Game</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const iframe = document.getElementById('gameFrame');
+    const titleEl = document.getElementById('game-title');
+    const scoreEl = document.getElementById('score-display');
+    const bestEl = document.getElementById('best-display');
+    const hintEl = document.getElementById('controls-hint');
+    const menuGrid = document.getElementById('menu-grid');
+
+    let currentIndex = 0;
+    let gameLoop = null;
+    let score = 0;
+    let keys = {};
+    let currentUser = null;
+
+    // =========================================================
+    // PLAYER ACCOUNT & SAVE FILE SYSTEM
+    // =========================================================
+    function getUsersDB() {
+      return JSON.parse(localStorage.getItem('pixelPlaygroundUsers') || '{}');
+    }
+
+    function saveUsersDB(db) {
+      localStorage.setItem('pixelPlaygroundUsers', JSON.stringify(db));
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-error').textContent = '';
+      document.getElementById('auth-modal').style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').style.display = 'none';
+    }
+
+    function handleSignIn() {
+      const rawName = document.getElementById('username-input').value.trim();
+      const pin = document.getElementById('pin-input').value.trim();
+      const errorEl = document.getElementById('auth-error');
+
+      if (!rawName) {
+        errorEl.textContent = 'Please enter a username!';
+        return;
+      }
+
+      const key = rawName.toLowerCase();
+      const db = getUsersDB();
+
+      if (db[key]) {
+        if (db[key].pin && db[key].pin !== pin) {
+          errorEl.textContent = 'Incorrect PIN for this username!';
+          return;
+        }
+      } else {
+        db[key] = {
+          displayName: rawName,
+          pin: pin,
+          scores: {}
+        };
+        saveUsersDB(db);
+      }
+
+      currentUser = key;
+      localStorage.setItem('pixelPlaygroundActiveUser', key);
+      closeAuthModal();
+      refreshPlayerUI();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('pixelPlaygroundActiveUser');
+      refreshPlayerUI();
+    }
+
+    function exportSaveFile() {
+      if (!currentUser) return;
+      const db = getUsersDB();
+      const userData = db[currentUser];
+      if (!userData) return;
+
+      const savePayload = {
+        app: 'PixelPlaygroundSave',
+        key: currentUser,
+        profile: userData
+      };
+
+      const blob = new Blob([JSON.stringify(savePayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pixel-playground-${currentUser}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importSaveFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.app !== 'PixelPlaygroundSave' || !data.key || !data.profile) {
+            alert('Invalid Pixel Playground save file!');
+            return;
+          }
+          const db = getUsersDB();
+          db[data.key] = data.profile;
+          saveUsersDB(db);
+          currentUser = data.key;
+          localStorage.setItem('pixelPlaygroundActiveUser', currentUser);
+          refreshPlayerUI();
+          alert(`Welcome back, ${data.profile.displayName}! Your save file was loaded.`);
+        } catch (err) {
+          alert('Could not read save file. Make sure it is a valid .json save file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function getBestScore(slotIndex) {
+      if (!currentUser) return 0;
+      const db = getUsersDB();
+      return (db[currentUser] && db[currentUser].scores[slotIndex]) || 0;
+    }
+
+    function saveHighScore(slotIndex, newScore) {
+      if (!currentUser) return;
+      const db = getUsersDB();
+      if (!db[currentUser]) return;
+      const prevBest = db[currentUser].scores[slotIndex] || 0;
+      if (newScore > prevBest) {
+        db[currentUser].scores[slotIndex] = newScore;
+        saveUsersDB(db);
+        refreshPlayerUI();
+      }
+    }
+
+    function refreshPlayerUI() {
+      const infoEl = document.getElementById('player-info');
+      const totalEl = document.getElementById('total-points');
+      const openBtn = document.getElementById('open-auth-btn');
+      const logoutBtn = document.getElementById('logout-btn');
+      const exportBtn = document.getElementById('export-btn');
+
+      if (currentUser) {
+        const db = getUsersDB();
+        const userData = db[currentUser];
+        const total = Object.values(userData.scores).reduce((sum, val) => sum + val, 0);
+        infoEl.textContent = `PLAYER: ${userData.displayName.toUpperCase()}`;
+        totalEl.textContent = `| TOTAL BEST: ${total}`;
+        openBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+        exportBtn.style.display = 'inline-block';
+      } else {
+        infoEl.textContent = 'GUEST MODE (Sign in or Load Save File)';
+        totalEl.textContent = '';
+        openBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        exportBtn.style.display = 'none';
+      }
+
+      bestEl.textContent = `BEST: ${getBestScore(currentIndex)}`;
+      renderMenuButtons();
+    }
+
+    // =========================================================
+    // GAME CONTROLS & SCORE UPDATES
+    // =========================================================
+    window.addEventListener('keydown', e => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      keys[e.code] = true;
+    });
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    function updateScore(val) {
+      score = val;
+      scoreEl.textContent = `SCORE: ${score}`;
+      if (score > getBestScore(currentIndex)) {
+        saveHighScore(currentIndex, score);
+        bestEl.textContent = `BEST: ${score}`;
+      }
+    }
+
+    function stopLoop() {
+      if (gameLoop) clearInterval(gameLoop);
+      cancelAnimationFrame(gameLoop);
+      canvas.onmousedown = null;
+      canvas.onmousemove = null;
+    }
+
+    function showEmptySlot(slotNum, title) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ffcc';
+      ctx.font = 'bold 22px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(`SLOT #${slotNum}`, 200, 150);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px Courier New';
+      ctx.fillText(title, 200, 185);
+      ctx.fillStyle = '#a0a0b8';
+      ctx.font = '14px Courier New';
+      ctx.fillText('Paste your game code or HTML link', 200, 230);
+      ctx.fillText(`into Slot ${slotNum} inside index.html!`, 200, 252);
+    }
+
+    // =========================================================
+    // 20 GAME SLOTS — EDIT OR PASTE YOUR GAMES BELOW
+    // =========================================================
+    const GAMES = [
+      // --- SLOT 1 ---
+      {
+        title: "Pixel Snake",
+        hint: "Use Arrow Keys or WASD to eat the pink pixels",
+        ready: true,
+        url: "",
+        start: function() {
+          const grid = 20;
+          let snake = [{ x: 160, y: 200 }, { x: 140, y: 200 }, { x: 120, y: 200 }];
+          let dx = grid, dy = 0;
+          let food = { x: 280, y: 200 };
+          let dead = false;
+
+          function placeFood() {
+            food.x = Math.floor(Math.random() * (canvas.width / grid)) * grid;
+            food.y = Math.floor(Math.random() * (canvas.height / grid)) * grid;
+          }
+
+          gameLoop = setInterval(() => {
+            if (dead) return;
+            if ((keys['ArrowUp'] || keys['KeyW']) && dy === 0) { dx = 0; dy = -grid; }
+            else if ((keys['ArrowDown'] || keys['KeyS']) && dy === 0) { dx = 0; dy = grid; }
+            else if ((keys['ArrowLeft'] || keys['KeyA']) && dx === 0) { dx = -grid; dy = 0; }
+            else if ((keys['ArrowRight'] || keys['KeyD']) && dx === 0) { dx = grid; dy = 0; }
+
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height ||
+                snake.some(s => s.x === head.x && s.y === head.y)) {
+              dead = true;
+              ctx.fillStyle = 'rgba(0,0,0,0.7)';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.fillStyle = '#ff007f';
+              ctx.font = 'bold 28px Courier New';
+              ctx.textAlign = 'center';
+              ctx.fillText('GAME OVER', 200, 200);
+              return;
+            }
+
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+              updateScore(score + 10);
+              placeFood();
+            } else {
+              snake.pop();
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff007f';
+            ctx.fillRect(food.x + 2, food.y + 2, grid - 4, grid - 4);
+            snake.forEach((part, i) => {
+              ctx.fillStyle = i === 0 ? '#00ffcc' : '#00b38f';
+              ctx.fillRect(part.x + 1, part.y + 1, grid - 2, grid - 2);
+            });
+          }, 110);
+        }
+      },
+
+      // --- SLOT 2 ---
+      {
+        title: "Brick Breaker",
+        hint: "Move paddle with Left/Right Arrows or Mouse",
+        ready: true,
+        url: "",
+        start: function() {
+          let paddleX = 160, paddleW = 80, paddleH = 12;
+          let ballX = 200, ballY = 300, ballDX = 3, ballDY = -3, r = 7;
+          let bricks = [];
+          const rows = 5, cols = 7, bw = 48, bh = 16, pad = 6, offTop = 35, offLeft = 14;
+          const colors = ['#ff007f', '#ff6600', '#ffcc00', '#00ffcc', '#3399ff'];
+
+          for (let row = 0; row < rows; row++) {
+            for (let col = 0; col < cols; col++) {
+              bricks.push({ x: offLeft + col * (bw + pad), y: offTop + row * (bh + pad), alive: true, color: colors[row] });
+            }
+          }
+
+          canvas.onmousemove = e => {
+            const rect = canvas.getBoundingClientRect();
+            paddleX = Math.max(0, Math.min(canvas.width - paddleW, e.clientX - rect.left - paddleW / 2));
+          };
+
+          function draw() {
+            if (keys['ArrowLeft'] || keys['KeyA']) paddleX = Math.max(0, paddleX - 6);
+            if (keys['ArrowRight'] || keys['KeyD']) paddleX = Math.min(canvas.width - paddleW, paddleX + 6);
+
+            ballX += ballDX;
+            ballY += ballDY;
+
+            if (ballX - r < 0 || ballX + r > canvas.width) ballDX = -ballDX;
+            if (ballY - r < 0) ballDY = -ballDY;
+            if (ballY + r > canvas.height - 20 && ballX > paddleX && ballX < paddleX + paddleW) {
+              ballDY = -Math.abs(ballDY);
+            }
+
+            bricks.forEach(b => {
+              if (b.alive && ballX > b.x && ballX < b.x + bw && ballY > b.y && ballY < b.y + bh) {
+                b.alive = false;
+                ballDY = -ballDY;
+                updateScore(score + 10);
+              }
+            });
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            bricks.forEach(b => {
+              if (b.alive) {
+                ctx.fillStyle = b.color;
+                ctx.fillRect(b.x, b.y, bw, bh);
+              }
+            });
+            ctx.fillStyle = '#00ffcc';
+            ctx.fillRect(paddleX, canvas.height - 20, paddleW, paddleH);
+            ctx.beginPath();
+            ctx.arc(ballX, ballY, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            if (ballY - r > canvas.height) {
+              ctx.fillStyle = '#ff007f';
+              ctx.font = 'bold 28px Courier New';
+              ctx.textAlign = 'center';
+              ctx.fillText('GAME OVER', 200, 220);
+              return;
+            }
+            if (bricks.every(b => !b.alive)) {
+              ctx.fillStyle = '#00ffcc';
+              ctx.font = 'bold 28px Courier New';
+              ctx.textAlign = 'center';
+              ctx.fillText('YOU WIN!', 200, 220);
+              return;
+            }
+            gameLoop = requestAnimationFrame(draw);
+          }
+          draw();
+        }
+      },
+
+      // --- SLOT 3 ---
+      {
+        title: "Meteor Dodge",
+        hint: "Use Left/Right Arrows or A/D to dodge falling meteors",
+        ready: true,
+        url: "",
+        start: function() {
+          let ship = { x: 185, y: 350, w: 30, h: 30 };
+          let meteors = [];
+          let frames = 0;
+
+          function draw() {
+            frames++;
+            if (keys['ArrowLeft'] || keys['KeyA']) ship.x = Math.max(0, ship.x - 5);
+            if (keys['ArrowRight'] || keys['KeyD']) ship.x = Math.min(canvas.width - ship.w, ship.x + 5);
+
+            if (frames % 22 === 0) {
+              meteors.push({ x: Math.random() * 370, y: -25, size: 22 + Math.random() * 14, speed: 3 + Math.min(5, score / 100) });
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00ffcc';
+            ctx.fillRect(ship.x, ship.y, ship.w, ship.h);
+
+            for (let i = meteors.length - 1; i >= 0; i--) {
+              let m = meteors[i];
+              m.y += m.speed;
+              ctx.fillStyle = '#ff5500';
+              ctx.fillRect(m.x, m.y, m.size, m.size);
+
+              if (ship.x < m.x + m.size && ship.x + ship.w > m.x && ship.y < m.y + m.size && ship.y + ship.h > m.y) {
+                ctx.fillStyle = '#ff007f';
+                ctx.font = 'bold 28px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('CRASHED!', 200, 200);
+                return;
+              }
+              if (m.y > canvas.height) {
+                meteors.splice(i, 1);
+                updateScore(score + 5);
+              }
+            }
+            gameLoop = requestAnimationFrame(draw);
+          }
+          draw();
+        }
+      },
+
+      // --- SLOT 4 ---
+      {
+        title: "Whack-a-Pixel",
+        hint: "Click the glowing cyan squares before they vanish!",
+        ready: true,
+        url: "",
+        start: function() {
+          let activeHole = -1;
+          let timeLeft = 30;
+          const holes = [];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              holes.push({ x: 55 + c * 110, y: 65 + r * 105, size: 70 });
+            }
+          }
+
+          function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(`TIME LEFT: ${timeLeft}s`, 200, 30);
+
+            holes.forEach((h, idx) => {
+              ctx.fillStyle = idx === activeHole ? '#00ffcc' : '#262638';
+              ctx.fillRect(h.x, h.y, h.size, h.size);
+              ctx.strokeStyle = '#444466';
+              ctx.strokeRect(h.x, h.y, h.size, h.size);
+            });
+          }
+
+          canvas.onmousedown = e => {
+            if (timeLeft <= 0) return;
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+            if (activeHole !== -1) {
+              const h = holes[activeHole];
+              if (mx >= h.x && mx <= h.x + h.size && my >= h.y && my <= h.y + h.size) {
+                updateScore(score + 10);
+                activeHole = -1;
+                render();
+              }
+            }
+          };
+
+          activeHole = Math.floor(Math.random() * 9);
+          render();
+
+          gameLoop = setInterval(() => {
+            timeLeft--;
+            if (timeLeft <= 0) {
+              stopLoop();
+              activeHole = -1;
+              render();
+              ctx.fillStyle = '#ff007f';
+              ctx.font = 'bold 28px Courier New';
+              ctx.fillText('TIME UP!', 200, 210);
+              return;
+            }
+            activeHole = Math.floor(Math.random() * 9);
+            render();
+          }, 850);
+        }
+      },
+
+      // --- SLOTS 5 TO 20 ---
+      { title: "Empty Slot 5", hint: "Add controls hint for Game 5", ready: false, url: "", start: function() { showEmptySlot(5, this.title); } },
+      { title: "Empty Slot 6", hint: "Add controls hint for Game 6", ready: false, url: "", start: function() { showEmptySlot(6, this.title); } },
+      { title: "Empty Slot 7", hint: "Add controls hint for Game 7", ready: false, url: "", start: function() { showEmptySlot(7, this.title); } },
+      { title: "Empty Slot 8", hint: "Add controls hint for Game 8", ready: false, url: "", start: function() { showEmptySlot(8, this.title); } },
+      { title: "Empty Slot 9", hint: "Add controls hint for Game 9", ready: false, url: "", start: function() { showEmptySlot(9, this.title); } },
+      { title: "Empty Slot 10", hint: "Add controls hint for Game 10", ready: false, url: "", start: function() { showEmptySlot(10, this.title); } },
+      { title: "Empty Slot 11", hint: "Add controls hint for Game 11", ready: false, url: "", start: function() { showEmptySlot(11, this.title); } },
+      { title: "Empty Slot 12", hint: "Add controls hint for Game 12", ready: false, url: "", start: function() { showEmptySlot(12, this.title); } },
+      { title: "Empty Slot 13", hint: "Add controls hint for Game 13", ready: false, url: "", start: function() { showEmptySlot(13, this.title); } },
+      { title: "Empty Slot 14", hint: "Add controls hint for Game 14", ready: false, url: "", start: function() { showEmptySlot(14, this.title); } },
+      { title: "Empty Slot 15", hint: "Add controls hint for Game 15", ready: false, url: "", start: function() { showEmptySlot(15, this.title); } },
+      { title: "Empty Slot 16", hint: "Add controls hint for Game 16", ready: false, url: "", start: function() { showEmptySlot(16, this.title); } },
+      { title: "Empty Slot 17", hint: "Add controls hint for Game 17", ready: false, url: "", start: function() { showEmptySlot(17, this.title); } },
+      { title: "Empty Slot 18", hint: "Add controls hint for Game 18", ready: false, url: "", start: function() { showEmptySlot(18, this.title); } },
+      { title: "Empty Slot 19", hint: "Add controls hint for Game 19", ready: false, url: "", start: function() { showEmptySlot(19, this.title); } },
+      { title: "Empty Slot 20", hint: "Add controls hint for Game 20", ready: false, url: "", start: function() { showEmptySlot(20, this.title); } }
+    ];
+
+    function renderMenuButtons() {
+      menuGrid.innerHTML = '';
+      GAMES.forEach((game, idx) => {
+        const btn = document.createElement('button');
+        const isReady = game.ready || (game.url && game.url.trim() !== "");
+        btn.className = `game-btn ${isReady ? 'ready' : 'empty'} ${idx === currentIndex ? 'active' : ''}`;
+        const best = getBestScore(idx);
+        btn.innerHTML = `<span>${idx + 1}. ${game.title}</span>` +
+                        (currentUser && best > 0 ? `<span class="btn-best">BEST: ${best}</span>` : '');
+        btn.onclick = () => loadGame(idx);
+        menuGrid.appendChild(btn);
+      });
+    }
+
+    function loadGame(index) {
+      currentIndex = index;
+      renderMenuButtons();
+      restartCurrentGame();
+    }
+
+    function restartCurrentGame() {
+      stopLoop();
+      updateScore(0);
+      bestEl.textContent = `BEST: ${getBestScore(currentIndex)}`;
+      const game = GAMES[currentIndex];
+      titleEl.textContent = `${currentIndex + 1}. ${game.title.toUpperCase()}`;
+      hintEl.textContent = game.hint;
+
+      if (game.url && game.url.trim() !== "") {
+        canvas.style.display = 'none';
+        iframe.style.display = 'block';
+        iframe.src = game.url;
+      } else {
+        iframe.style.display = 'none';
+        iframe.src = 'about:blank';
+        canvas.style.display = 'block';
+        game.start();
+      }
+    }
+
+    // Auto-restore last signed-in user & boot Slot 1
+    const savedUser = localStorage.getItem('pixelPlaygroundActiveUser');
+    if (savedUser && getUsersDB()[savedUser]) {
+      currentUser = savedUser;
+    }
+    refreshPlayerUI();
+    loadGame(0);
+  </script>
+</body>
+</html>

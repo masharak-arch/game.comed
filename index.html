@@ -3,336 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pixel Playground - 20 Games</title>
+  <title>Pixel Playground</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
-    body {
-      background-color: #12121a;
-      color: #f0f0f5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    /* Top Player Bar */
-    #player-bar {
-      width: 100%;
-      max-width: 900px;
-      background: #1a1a26;
-      border: 2px solid #33334d;
-      border-radius: 8px;
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    #player-info { font-size: 0.95rem; color: #00ffcc; font-weight: bold; }
-    #total-points { color: #ffcc00; margin-left: 10px; }
-    .bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .auth-btn {
-      background: #00ffcc;
-      color: #12121a;
-      border: none;
-      padding: 6px 12px;
-      font-weight: bold;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .auth-btn.secondary { background: #33334d; color: #fff; border: 1px solid #00ffcc; }
-    .auth-btn.logout { background: #ff007f; color: #fff; }
-    .auth-btn:hover { opacity: 0.9; }
-
-    /* Sign-In Modal */
-    #auth-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-    }
-    .modal-box {
-      background: #1a1a26;
-      border: 3px solid #00ffcc;
-      border-radius: 10px;
-      padding: 24px;
-      width: 90%;
-      max-width: 360px;
-      text-align: center;
-      box-shadow: 0 0 25px #00ffcc55;
-    }
-    .modal-box h2 { color: #00ffcc; margin-bottom: 8px; }
-    .modal-box p { color: #a0a0b8; font-size: 0.85rem; margin-bottom: 16px; }
-    .modal-box input {
-      width: 100%;
-      padding: 10px;
-      margin-bottom: 12px;
-      background: #0b0b10;
-      border: 2px solid #444466;
-      color: #fff;
-      border-radius: 5px;
-      font-size: 1rem;
-    }
-    .modal-box input:focus { outline: none; border-color: #00ffcc; }
-    #auth-error { color: #ff007f; font-size: 0.85rem; margin-bottom: 10px; min-height: 18px; }
-    .modal-actions { display: flex; gap: 10px; justify-content: center; }
-
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    h1 {
-      font-size: 2.4rem;
-      color: #00ffcc;
-      text-shadow: 3px 3px 0px #ff007f;
-      letter-spacing: 2px;
-      margin-bottom: 6px;
-    }
-    p.subtitle { color: #a0a0b8; font-size: 0.95rem; }
-
-    /* 20-Slot Grid Menu */
-    .menu {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 10px;
-      width: 100%;
-      max-width: 900px;
-      margin-bottom: 24px;
-    }
-    .game-btn {
-      background: #1e1e2e;
-      color: #fff;
-      border: 2px solid #33334d;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: bold;
-      cursor: pointer;
-      border-radius: 6px;
-      transition: all 0.15s;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .game-btn .btn-best { font-size: 0.72rem; color: #ffcc00; }
-    .game-btn.ready { border-color: #00ffcc; }
-    .game-btn.empty { color: #8888a0; border-style: dashed; }
-    .game-btn:hover, .game-btn.active {
-      background: #00ffcc;
-      color: #12121a;
-      border-color: #00ffcc;
-      box-shadow: 0 0 12px #00ffcc88;
-    }
-    .game-btn:hover .btn-best, .game-btn.active .btn-best { color: #12121a; }
-
-    /* Arcade Cabinet */
-    #arcade-cabinet {
-      background: #1a1a26;
-      border: 4px solid #33334d;
-      border-radius: 12px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      max-width: 520px;
-      width: 100%;
-    }
-    #hud {
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      margin-bottom: 12px;
-      font-size: 1rem;
-      font-weight: bold;
-      color: #ffcc00;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    #best-display { color: #00ffcc; }
-    #screen-container {
-      width: 400px;
-      height: 400px;
-      max-width: 100%;
-      position: relative;
-      background: #0b0b10;
-      border: 2px solid #444466;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    #screen-container:fullscreen {
-      width: 100vw;
-      height: 100vh;
-      border: none;
-      background: #000;
-    }
-    #screen-container:fullscreen canvas {
-      width: auto;
-      height: 95vh;
-      max-width: 95vw;
-      aspect-ratio: 1 / 1;
-      border: 2px solid #00ffcc;
-    }
-    #screen-container:fullscreen iframe {
-      width: 100vw;
-      height: 100vh;
-    }
-    canvas, iframe {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: none;
-    }
-    #gameFrame { display: none; background: #000; }
-    #controls-hint {
-      margin-top: 14px;
-      color: #a0a0b8;
-      font-size: 0.9rem;
-      text-align: center;
-      min-height: 20px;
-    }
-    .cabinet-controls {
-      display: flex;
-      gap: 12px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    #restart-btn {
-      background: #ff007f;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      font-size: 0.95rem;
-      font-weight: bold;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    #restart-btn:hover { background: #ff3399; }
-    #fullscreen-btn {
-      background: #00ffcc;
-      color: #12121a;
-      border: none;
-      padding: 10px 20px;
-      font-size: 0.95rem;
-      font-weight: bold;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    #fullscreen-btn:hover { background: #33ffdd; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: monospace; }
+    body { background: #12121a; color: #f0f0f5; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+    #bar { width: 100%; max-width: 860px; background: #1a1a26; border: 2px solid #33334d; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    #p-info { color: #00ffcc; font-weight: bold; }
+    #p-pts { color: #ffcc00; margin-left: 8px; }
+    .btn { background: #00ffcc; color: #12121a; border: none; padding: 6px 12px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+    .btn.sec { background: #33334d; color: #fff; border: 1px solid #00ffcc; }
+    .btn.pink { background: #ff007f; color: #fff; }
+    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 99; }
+    .mbox { background: #1a1a26; border: 3px solid #00ffcc; border-radius: 10px; padding: 20px; width: 320px; text-align: center; }
+    .mbox input { width: 100%; padding: 8px; margin: 8px 0; background: #0b0b10; border: 2px solid #444466; color: #fff; border-radius: 4px; }
+    h1 { font-size: 2.2rem; color: #00ffcc; text-shadow: 3px 3px 0 #ff007f; margin-bottom: 14px; }
+    .menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; width: 100%; max-width: 860px; margin-bottom: 20px; }
+    .gbtn { background: #1e1e2e; color: #fff; border: 2px solid #33334d; padding: 8px 10px; font-weight: bold; cursor: pointer; border-radius: 6px; text-align: left; font-size: 0.85rem; }
+    .gbtn.ready { border-color: #00ffcc; }
+    .gbtn.empty { color: #888; border-style: dashed; }
+    .gbtn.active, .gbtn:hover { background: #00ffcc; color: #12121a; }
+    #cab { background: #1a1a26; border: 4px solid #33334d; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center; max-width: 460px; width: 100%; }
+    #hud { display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px; font-weight: bold; color: #ffcc00; }
+    #scr { width: 400px; height: 400px; max-width: 100%; background: #0b0b10; border: 2px solid #444466; display: flex; justify-content: center; align-items: center; }
+    #scr:fullscreen { width: 100vw; height: 100vh; background: #000; }
+    #scr:fullscreen canvas { width: auto; height: 95vh; max-width: 95vw; }
+    #scr:fullscreen iframe { width: 100vw; height: 100vh; }
+    canvas, iframe { width: 100%; height: 100%; border: none; }
+    #frm { display: none; }
+    #hint { margin-top: 10px; color: #a0a0b8; font-size: 0.85rem; text-align: center; }
+    .ctrls { display: flex; gap: 10px; margin-top: 12px; }
   </style>
 </head>
 <body>
-
-  <!-- Player Sign-In & Save File Bar -->
-  <div id="player-bar">
+  <div id="bar">
+    <div><span id="p-info">GUEST MODE</span><span id="p-pts"></span></div>
     <div>
-      <span id="player-info">GUEST MODE (Progress not saved)</span>
-      <span id="total-points"></span>
-    </div>
-    <div class="bar-actions">
-      <button class="auth-btn secondary" id="export-btn" style="display:none;" onclick="exportSaveFile()">Download Save File</button>
-      <button class="auth-btn secondary" onclick="document.getElementById('import-file-input').click()">Load Save File</button>
-      <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="importSaveFile(event)" />
-      <button class="auth-btn" id="open-auth-btn" onclick="openAuthModal()">Sign In</button>
-      <button class="auth-btn logout" id="logout-btn" style="display:none;" onclick="logoutUser()">Sign Out</button>
+      <button class="btn sec" id="exp-btn" style="display:none" onclick="exportSave()">Save File</button>
+      <button class="btn sec" onclick="document.getElementById('imp').click()">Load File</button>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importSave(event)" />
+      <button class="btn" id="in-btn" onclick="document.getElementById('modal').style.display='flex'">Sign In</button>
+      <button class="btn pink" id="out-btn" style="display:none" onclick="signOut()">Sign Out</button>
     </div>
   </div>
 
-  <!-- Sign-In Modal -->
-  <div id="auth-modal">
-    <div class="modal-box">
-      <h2>PLAYER SIGN IN</h2>
-      <p>Enter a username & 4-digit PIN to save or load your high scores.</p>
-      <input type="text" id="username-input" placeholder="Username (e.g. PixelMaster)" maxlength="16" />
-      <input type="password" id="pin-input" placeholder="4-Digit PIN (optional)" maxlength="4" />
-      <div id="auth-error"></div>
-      <div class="modal-actions">
-        <button class="auth-btn" onclick="handleSignIn()">Start Playing</button>
-        <button class="auth-btn logout" onclick="closeAuthModal()">Cancel</button>
-      </div>
+  <div id="modal">
+    <div class="mbox">
+      <h2 style="color:#00ffcc">SIGN IN</h2>
+      <input id="u-in" placeholder="Username" maxlength="16" />
+      <input id="p-in" type="password" placeholder="4-Digit PIN (optional)" maxlength="4" />
+      <div id="err" style="color:#ff007f;font-size:0.8rem;min-height:16px"></div>
+      <button class="btn" onclick="signIn()">Play</button>
+      <button class="btn pink" onclick="document.getElementById('modal').style.display='none'">Cancel</button>
     </div>
   </div>
 
-  <header>
-    <h1>PIXEL PLAYGROUND</h1>
-    <p class="subtitle">20-In-1 Retro Arcade — Pick a slot below to play</p>
-  </header>
+  <h1>PIXEL PLAYGROUND</h1>
+  <div class="menu" id="menu"></div>
 
-  <div class="menu" id="menu-grid"></div>
-
-  <div id="arcade-cabinet">
-    <div id="hud">
-      <span id="game-title">1. PIXEL SNAKE</span>
-      <span id="best-display">BEST: 0</span>
-      <span id="score-display">SCORE: 0</span>
-    </div>
-    <div id="screen-container">
-      <canvas id="gameCanvas" width="400" height="400"></canvas>
-      <iframe id="gameFrame" allowfullscreen></iframe>
-    </div>
-    <div id="controls-hint">Use Arrow Keys or WASD to move</div>
-    <div class="cabinet-controls">
-      <button id="restart-btn" onclick="restartCurrentGame()">Restart Game</button>
-      <button id="fullscreen-btn" onclick="toggleFullScreen()">[ ] Full Screen</button>
+  <div id="cab">
+    <div id="hud"><span id="g-title">1. SNAKE</span><span id="g-best">BEST: 0</span><span id="g-score">SCORE: 0</span></div>
+    <div id="scr"><canvas id="cv" width="400" height="400"></canvas><iframe id="frm" allowfullscreen></iframe></div>
+    <div id="hint">Use Arrow Keys or WASD</div>
+    <div class="ctrls">
+      <button class="btn pink" onclick="restart()">Restart</button>
+      <button class="btn" onclick="fullScreen()">[ ] Full Screen</button>
     </div>
   </div>
 
   <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const iframe = document.getElementById('gameFrame');
-    const screenContainer = document.getElementById('screen-container');
-    const titleEl = document.getElementById('game-title');
-    const scoreEl = document.getElementById('score-display');
-    const bestEl = document.getElementById('best-display');
-    const hintEl = document.getElementById('controls-hint');
-    const menuGrid = document.getElementById('menu-grid');
+    const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), frm = document.getElementById('frm'), scr = document.getElementById('scr');
+    let cur = 0, loop = null, score = 0, keys = {}, user = localStorage.getItem('pp_user') || null;
 
-    let currentIndex = 0;
-    let gameLoop = null;
-    let score = 0;
-    let keys = {};
-    let currentUser = null;
+    function fullScreen() { document.fullscreenElement ? document.exitFullscreen() : scr.requestFullscreen(); }
+    function getDB() { return JSON.parse(localStorage.getItem('pp_db') || '{}'); }
+    function setDB(db) { localStorage.setItem('pp_db', JSON.stringify(db)); }
 
-    function toggleFullScreen() {
-      if (!document.fullscreenElement) {
-        screenContainer.requestFullscreen().catch(err => {
-          alert(`Could not enter full screen: ${err.message}`);
-        });
+    function signIn() {
+      const u = document.getElementById('u-in').value.trim(), p = document.getElementById('p-in').value.trim();
+      if (!u) return document.getElementById('err').textContent = 'Enter a username';
+      const k = u.toLowerCase(), db = getDB();
+      if (db[k] && db[k].pin && db[k].pin !== p) return document.getElementById('err').textContent = 'Wrong PIN';
+      if (!db[k]) { db[k] = { name: u, pin: p, scores: {} }; setDB(db); }
+      user = k; localStorage.setItem('pp_user', k);
+      document.getElementById('modal').style.display = 'none';
+      updateUI();
+    }
+    function signOut() { user = null; localStorage.removeItem('pp_user'); updateUI(); }
+
+    function exportSave() {
+      if (!user) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ k: user, d: getDB()[user] })], { type: 'application/json' }));
+      a.download = `pixel-save-${user}.json`; a.click();
+    }
+    function importSave(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const j = JSON.parse(ev.target.result);
+          const db = getDB(); db[j.k] = j.d; setDB(db);
+          user = j.k; localStorage.setItem('pp_user', user); updateUI();
+        } catch { alert('Invalid save file'); }
+      };
+      r.readAsText(f);
+    }
+
+    function getBest(i) { const db = getDB(); return (user && db[user] && db[user].scores[i]) || 0; }
+    function setScore(v) {
+      score = v; document.getElementById('g-score').textContent = 'SCORE: ' + score;
+      if (user && score > getBest(cur)) {
+        const db = getDB(); db[user].scores[cur] = score; setDB(db);
+        document.getElementById('g-best').textContent = 'BEST: ' + score;
+        updateUI();
+      }
+    }
+
+    function updateUI() {
+      const db = getDB();
+      if (user && db[user]) {
+        const tot = Object.values(db[user].scores).reduce((a, b) => a + b, 0);
+        document.getElementById('p-info').textContent = 'PLAYER: ' + db[user].name.toUpperCase();
+        document.getElementById('p-pts').textContent = '| TOTAL: ' + tot;
+        document.getElementById('in-btn').style.display = 'none';
+        document.getElementById('out-btn').style.display = 'inline-block';
+        document.getElementById('exp-btn').style.display = 'inline-block';
       } else {
-        document.exitFullscreen();
+        document.getElementById('p-info').textContent = 'GUEST MODE';
+        document.getElementById('p-pts').textContent = '';
+        document.getElementById('in-btn').style.display = 'inline-block';
+        document.getElementById('out-btn').style.display = 'none';
+        document.getElementById('exp-btn').style.display = 'none';
       }
+      const m = document.getElementById('menu'); m.innerHTML = '';
+      GAMES.forEach((g, i) => {
+        const b = document.createElement('button');
+        b.className = `gbtn ${g.ready || g.url ? 'ready' : 'empty'} ${i === cur ? 'active' : ''}`;
+        b.textContent = `${i + 1}. ${g.title}` + (getBest(i) ? ` (${getBest(i)})` : '');
+        b.onclick = () => { cur = i; updateUI(); restart(); };
+        m.appendChild(b);
+      });
     }
 
-    function getUsersDB() {
-      try {
-        return JSON.parse(localStorage.getItem('pixelPlaygroundUsers') || '{}');
-      } catch (e) {
-        return {};
-      }
+    window.onkeydown = e => { if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); keys[e.code] = true; };
+    window.onkeyup = e => keys[e.code] = false;
+
+    function emptySlot(n) {
+      ctx.clearRect(0,0,400,400); ctx.fillStyle = '#00ffcc'; ctx.font = 'bold 20px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('EMPTY SLOT #' + n, 200, 180); ctx.fillStyle = '#aaa'; ctx.font = '14px monospace';
+      ctx.fillText('Add a game URL or JS code in index.html', 200, 215);
     }
 
-    function saveUsersDB(db) {
-      localStorage.setItem('pixelPlaygroundUsers', JSON.stringify(db));
-    }
+    const GAMES = [
+      { title: "Pixel Snake", hint: "Arrows or WASD to move", ready: true, url: "", run() {
+        let s = [{x:160,y:200},{x:140,y:200}], dx = 20, dy = 0, f = {x:280,y:200};
+        loop = setInterval(() => {
+          if ((keys.ArrowUp||keys.KeyW)&&!dy){dx=0;dy=-20} else if ((keys.ArrowDown||keys.KeyS)&&!dy){dx=0;dy=20}
+          else if ((keys.ArrowLeft||keys.KeyA)&&!dx){dx=-20;dy=0} else if ((keys.ArrowRight||keys.KeyD)&&!dx){dx=20;dy=0}
+          let h = {x:s[0].x+dx, y:s[0].y+dy};
+          if (h.x<0||h.x>=400||h.y<0||h.y>=400||s.some(p=>p.x===h.x&&p.y===h.y)) { clearInterval(loop); ctx.fillStyle='#ff007f'; ctx.font='bold 26px monospace'; ctx.textAlign='center'; ctx.fillText('GAME OVER',200,200); return; }
+          s.unshift(h);
+          if (h.x===f.x&&h.y===f.y) { setScore(score+10); f={x:Math.floor(Math.random()*20)*20, y:Math.floor(Math.random()*20)*20}; } else s.pop();
+          ctx.clearRect(0,0,400,400); ctx.fillStyle='#ff007f'; ctx.fillRect(f.x+2,f.y+2,16,16);
 
-    function openAuthModal() {
-      document.getElementById('auth-error').textContent = '';
-      document.getElementById('auth-modal').style.display = 'flex';
-    }
-
-    function closeAuthModal() {
-      document.getElementById('auth-modal').style.display = 'none';
-    }
-
-    function handleSignIn() {
-      const rawName = document.getElementById('username-input').value.trim();

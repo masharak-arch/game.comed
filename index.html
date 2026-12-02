@@ -168,7 +168,6 @@
       justify-content: center;
       align-items: center;
     }
-    /* Keeps game centered and properly scaled in Full Screen mode */
     #screen-container:fullscreen {
       width: 100vw;
       height: 100vh;
@@ -304,7 +303,6 @@
     let keys = {};
     let currentUser = null;
 
-    // Full Screen Toggle
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
         screenContainer.requestFullscreen().catch(err => {
@@ -315,11 +313,12 @@
       }
     }
 
-    // =========================================================
-    // PLAYER ACCOUNT & SAVE FILE SYSTEM
-    // =========================================================
     function getUsersDB() {
-      return JSON.parse(localStorage.getItem('pixelPlaygroundUsers') || '{}');
+      try {
+        return JSON.parse(localStorage.getItem('pixelPlaygroundUsers') || '{}');
+      } catch (e) {
+        return {};
+      }
     }
 
     function saveUsersDB(db) {
@@ -332,3 +331,8 @@
     }
 
     function closeAuthModal() {
+      document.getElementById('auth-modal').style.display = 'none';
+    }
+
+    function handleSignIn() {
+      const rawName = document.getElementById('username-input').value.trim();

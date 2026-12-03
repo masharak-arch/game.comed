@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ultraviolet + Nocturne</title>
+  <!-- Load Ultraviolet scripts (adjust /uv/ path if your files are in root) -->
+  <script src="/uv/uv.bundle.js"></script>
+  <script src="/uv/uv.config.js"></script>
+</head>
+<body>
+  <h1>Proxy & Games</h1>
+
+  <!-- One-click button for Nocturne.lol -->
+  <button onclick="launchProxy('https://nocturne.lol')">Play Nocturne.lol</button>
+
+  <!-- Search / URL Form -->
+  <form id="uv-form">
+    <input id="uv-address" type="text" placeholder="Search or enter URL..." />
+    <button type="submit">Go</button>
+  </form>
+
+  <script>
+    async function registerSW() {
+      if (!navigator.serviceWorker) {
+        throw new Error("Your browser does not support service workers.");
+      }
+      await navigator.serviceWorker.register('/sw.js', {
+        scope: __uv$config.prefix,
+      });
+    }
+
+    async function launchProxy(url) {
+      await registerSW();
+      window.location.href = __uv$config.prefix + __uv$config.encodeUrl(url);
+    }
+
+    document.getElementById('uv-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let query = document.getElementById('uv-address').value.trim();
+      if (!query.startsWith('http://') && !query.startsWith('https://')) {
+        query = query.includes('.') && !query.includes(' ')
+          ? 'https://' + query
+          : 'https://google.com' + encodeURIComponent(query);
+      }
+      await launchProxy(query);
+    });
+  </script>
+</body>
+</html>
+importScripts('/uv/uv.bundle.js');
+importScripts('/uv/uv.config.js');
+importScripts(__uv$config.sw || '/uv/uv.sw.js');
+
+const sw = new UVServiceWorker();
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(sw.fetch(event));
+});
